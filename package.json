@@ -1,0 +1,9 @@
+{
+  "name": "kich-ban-giay",
+  "version": "1.0.0",
+  "description": "Dán kịch bản tiếng Việt, biết đọc hết mấy giây theo đúng giọng của bạn, từng cảnh một. Có máy nhắc chữ, bảng cảnh quay và phụ đề nháp.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test", "build": "node build.mjs" },
+  "devDependencies": { "jsdom": "^31.3.0" }
+}

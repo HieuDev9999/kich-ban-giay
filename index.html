@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kịch Bản Giây: biết kịch bản dài mấy giây trước khi quay</title>
+<meta name="description" content="Dán kịch bản tiếng Việt, biết đọc hết mấy giây theo đúng giọng của bạn, từng cảnh một. Có máy nhắc chữ, bảng cảnh quay và phụ đề nháp.">
+<meta name="theme-color" content="#f2f5f7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f5f7'/%3E%3Cpath d='M9 3h8v8H9z' fill='%23ff5a4f'/%3E%3Cpath d='M9 11h8v9H9zM9 20h8v9H9z' fill='none' stroke='%232737c4' stroke-width='2'/%3E%3Cpath d='M9 20h8v9H9zM21 3h7v2h-7zM21 11h4v2h-4zM21 19h7v2h-7zM21 27h4v2h-4z' fill='%232737c4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#scenes">Tới lời đọc</a>
+<header class="top">
+  <h1 class="brand"><svg viewBox="0 0 22 28" width="19" height="24" aria-hidden="true"><path class="c" fill="#ff5a4f" d="M1 1h8v8H1z"/><path class="b" fill="#2737c4" d="M1 18h8v9H1zM13 1h8v2h-8zM13 9h5v2h-5zM13 17h8v2h-8zM13 25h5v2h-5z"/><path class="l" fill="none" stroke="#2737c4" stroke-width="1.8" d="M1.9 9h6.2v9H1.9z"/></svg><span>Kịch Bản Giây</span></h1>
+  <button type="button" class="btn quiet" id="openscripts" aria-haspopup="dialog"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8h7.5L15.5 6v11.2H5zM7.6 9h5M7.6 12.4h5"/></svg><span>Kịch bản<i class="wd"> khác</i></span></button>
+  <button type="button" class="btn quiet" id="openpaste" aria-haspopup="dialog"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4H4.5v13h11V4H13M7 2.8h6v3H7zM10 9v5M7.5 11.5h5"/></svg><span>Dán<i class="wd"> kịch bản</i></span></button>
+  <span class="gap"></span>
+  <button type="button" class="btn quiet voice" id="openvoice" aria-haspopup="dialog"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 10c1.4 0 1.4-4 2.8-4s1.4 8 2.8 8 1.4-11 2.9-11 1.4 13 2.8 13 1.4-6 3.7-6"/></svg><span><b id="voicename"></b><i class="wd" id="voicerate"></i></span></button>
+  <button type="button" class="btn" id="openout" aria-haspopup="dialog"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9.5M6.3 9 10 12.7 13.7 9M3.5 13.500V17h13v-3.5"/></svg><span>Xuất</span></button>
+</header>
+
+<main class="desk">
+  <section class="sheet" aria-labelledby="name">
+    <div class="sheethead">
+      <div class="grow title"><textarea id="name" class="gt" rows="1" aria-label="Tên kịch bản" maxlength="120" spellcheck="false"></textarea></div>
+      <p class="sample" id="sample" hidden><span>Đây là dữ liệu mẫu, nội dung tự nghĩ ra.</span> <button type="button" class="link" id="clearsample">Xóa mẫu, viết kịch bản của tôi</button></p>
+    </div>
+    <div class="ms" id="ms"><div class="reader" id="reader" aria-hidden="true"><i></i><u></u></div><ol id="scenes" class="scenes" tabindex="-1"></ol><div class="needle" id="needle" aria-hidden="true"></div></div>
+    <div class="addrow"><button type="button" class="btn quiet" id="addscene"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg><span>Thêm cảnh</span></button><p class="hint">Xuống dòng hai lần khi đang viết cũng tách ra cảnh mới.</p></div>
+  </section>
+  <div class="side">
+    <section class="gauge" aria-label="Tổng thời gian">
+      <p class="total" aria-hidden="true"><span class="plates" data-total><b class="pc"></b><b class="pb"></b></span><i>giây</i></p>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <fieldset class="targets"><legend>Mốc cần đạt</legend><div class="seg" id="targets"></div>
+        <div class="custom" id="customrow" hidden><label for="custom">Số giây</label><input id="custom" inputmode="decimal" autocomplete="off"><p class="err" id="e-custom" role="alert"></p></div></fieldset>
+    </section>
+    <section class="advice" aria-label="Gợi ý">
+      <div id="hookbox" class="note"></div>
+      <div id="cutbox" class="note"></div>
+      <div id="readbox" class="note"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="dock">
+  <div class="dockin">
+    <button type="button" class="btn main" id="play"><svg class="i fill" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path class="pl" d="M5.5 3.500v13L16.5 10z"/><path class="pa" display="none" d="M5 4h3.600v12H5zM11.4 4H15v12h-3.600z"/></svg><span id="playlabel">Đọc thử</span></button>
+    <p class="docktotal"><span class="plates" data-total><b class="pc"></b><b class="pb"></b></span><span id="dockstate"></span></p>
+    <p class="now"><b id="nowt">0:00</b> <span id="allt"></span></p>
+    <div class="strip" id="strip"><div class="film" id="film"></div><div class="played" id="played" aria-hidden="true"></div><div class="head" id="head" aria-hidden="true"></div><div class="mark" id="mark" aria-hidden="true"><span></span></div></div>
+    <button type="button" class="btn" id="openprompt"><svg class="i" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 20 20" aria-hidden="true"><path d="M2.8 3.500h14.400v10H2.800zM7 17h6M10 13.500V17M5.6 6.800h8.800M5.6 10h5.5"/></svg><span>Máy nhắc chữ</span></button>
+  </div>
+</footer>
+
+<dialog id="dscripts" class="dlg" aria-labelledby="h-scripts"><div class="dh"><h2 id="h-scripts">Kịch bản của bạn</h2><button type="button" class="x" data-close aria-label="Đóng"></button></div>
+  <ul class="rows" id="scriptlist"></ul>
+  <h3>Bắt đầu kịch bản mới</h3><ul class="rows" id="tpllist"></ul>
+  <h3>Giữ một bản trong máy</h3><p class="hint">Dữ liệu chỉ nằm trong trình duyệt này. Xóa lịch sử duyệt web có thể làm mất, nên thỉnh thoảng tải một bản về.</p>
+  <div class="acts"><button type="button" class="btn" id="backup">Sao lưu ra tệp</button><button type="button" class="btn quiet" id="restore">Khôi phục từ tệp</button><input type="file" id="rfile" accept=".json,application/json" hidden></div><p class="err" id="e-restore" role="alert"></p>
+</dialog>
+
+<dialog id="dpaste" class="dlg" aria-labelledby="h-paste"><div class="dh"><h2 id="h-paste">Dán kịch bản</h2><button type="button" class="x" data-close aria-label="Đóng"></button></div>
+  <p class="hint" id="pastehint">Mỗi đoạn cách nhau một dòng trống là một cảnh. Hoặc mở đầu cảnh bằng “Cảnh 1:” hay “#”. Dòng bắt đầu bằng “Chữ:” và “Hình:” sẽ vào cột ghi chú.</p>
+  <label class="vh" for="pastetext">Nội dung kịch bản</label><textarea id="pastetext" class="box" rows="11" aria-describedby="pastehint pasteinfo" placeholder="Cảnh 1: Mở đầu&#10;Hình: cận tay mở hộp&#10;Bạn có biết cái hộp này nặng bao nhiêu không?&#10;&#10;Cảnh 2: ..."></textarea>
+  <p class="info" id="pasteinfo" aria-live="polite"></p><p class="err" id="e-paste" role="alert"></p>
+  <div class="acts"><button type="button" class="btn main" id="pastenew">Tạo kịch bản mới</button><button type="button" class="btn quiet" id="pasteover">Thay kịch bản đang mở</button></div>
+</dialog>
+
+<dialog id="dvoice" class="dlg wide" aria-labelledby="h-voice"><div class="dh"><h2 id="h-voice">Giọng đọc</h2><button type="button" class="x" data-close aria-label="Đóng"></button></div>
+  <div class="vgrid">
+    <section class="measure" aria-labelledby="h-measure"><h3 id="h-measure">Đo giọng của bạn</h3>
+      <p class="hint" id="mhint">Bấm bắt đầu, đọc thành tiếng đoạn dưới đây đúng kiểu bạn sẽ thu, đọc xong thì bấm dừng. Chỉ bấm giờ, không cần micro.</p>
+      <p class="passage" id="passage"></p>
+      <div class="wave" id="wave"></div>
+      <div class="mrow"><button type="button" class="btn main" id="tap">Bắt đầu đọc</button><p class="mclock" id="mclock" aria-live="off">0,0</p><p class="mres" id="mres" aria-live="polite"></p></div>
+      <p class="err" id="e-measure" role="alert"></p>
+      <form class="msave" id="msave" hidden><label for="vname">Tên giọng</label><div class="line"><input id="vname" maxlength="60" autocomplete="off"><button class="btn main" type="submit">Lưu và dùng giọng này</button></div></form>
+      <div class="mic"><button type="button" class="link" id="micbtn" aria-pressed="false">Bật vạch âm lượng</button><span class="lv" id="lv" aria-hidden="true"></span><p class="hint" id="michint">Tùy chọn. Chỉ để bạn thấy micro có nhận tiếng. Không thu, không lưu.</p></div>
+    </section>
+    <section class="saved" aria-labelledby="h-saved"><h3 id="h-saved">Dùng cho kịch bản này</h3><ul class="rows" id="voicelist"></ul></section>
+  </div>
+</dialog>
+
+<dialog id="dout" class="dlg wide" aria-labelledby="h-out"><div class="dh"><h2 id="h-out">Xuất</h2><button type="button" class="x" data-close aria-label="Đóng"></button></div>
+  <div class="seg tabs" role="tablist" aria-label="Kiểu xuất"><button type="button" role="tab" id="t-shot" aria-controls="p-shot" aria-selected="true">Bảng cảnh quay</button><button type="button" role="tab" id="t-srt" aria-controls="p-srt" aria-selected="false" tabindex="-1">Phụ đề nháp</button><button type="button" role="tab" id="t-txt" aria-controls="p-txt" aria-selected="false" tabindex="-1">Toàn văn</button></div>
+  <section id="p-shot" role="tabpanel" aria-labelledby="t-shot"><div class="tablebox" id="shottable" tabindex="0" role="region" aria-label="Bảng cảnh quay"></div><div class="acts"><button type="button" class="btn main" id="dlxlsx">Tải Excel</button><button type="button" class="btn" id="dlcsv">Tải CSV</button><button type="button" class="btn quiet" id="doprint">In bảng</button></div></section>
+  <section id="p-srt" role="tabpanel" aria-labelledby="t-srt" hidden><div class="seg small" id="srtshape" role="radiogroup" aria-label="Khổ video"><label><input type="radio" name="shape" value="22" checked><span>Dọc 9:16</span></label><label><input type="radio" name="shape" value="42"><span>Ngang 16:9</span></label></div><pre class="srt" id="srtview" tabindex="0"></pre><p class="hint">Giờ tính theo giọng đang chọn, chưa nghe âm thanh. Thu xong, mở tệp này trong dự án Phụ Đề Việt để chỉnh lại cho khớp.</p><div class="acts"><button type="button" class="btn main" id="dlsrt">Tải .srt</button><button type="button" class="btn quiet" id="copysrt">Chép phụ đề</button></div></section>
+  <section id="p-txt" role="tabpanel" aria-labelledby="t-txt" hidden><pre class="srt" id="txtview" tabindex="0"></pre><p class="hint">Dán lại đoạn này vào “Dán kịch bản” sẽ ra đúng các cảnh như cũ.</p><div class="acts"><button type="button" class="btn main" id="copytxt">Chép toàn văn</button><button type="button" class="btn quiet" id="dltxt">Tải .txt</button></div></section>
+  <div id="copyfail" hidden><label for="copybox">Trình duyệt không cho chép tự động. Chữ đã được chọn sẵn, bạn nhấn Ctrl+C hoặc giữ ngón tay để chép.</label><textarea id="copybox" class="box" rows="5" readonly></textarea></div>
+</dialog>
+
+<div id="prompter" class="prompter" role="dialog" aria-modal="true" aria-label="Máy nhắc chữ" hidden>
+  <div class="stage" id="stage"><div class="flow" id="flow"></div></div>
+  <div class="sight" aria-hidden="true"></div>
+  <p class="count" id="count" aria-live="assertive" hidden></p>
+  <div class="bar" id="bar">
+    <button type="button" class="btn main" id="pplay"><svg class="i fill" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path class="pl" d="M5.5 3.500v13L16.5 10z"/><path class="pa" display="none" d="M5 4h3.600v12H5zM11.4 4H15v12h-3.600z"/></svg><span id="pplaylabel">Chạy chữ</span></button>
+    <p class="ptime"><b id="ptime">0:00</b> <span id="pall"></span></p>
+    <div class="step" role="group" aria-label="Tốc độ"><button type="button" id="slower" aria-label="Chậm lại">−</button><output id="trim">100%</output><button type="button" id="faster" aria-label="Nhanh lên">+</button></div>
+    <div class="step" role="group" aria-label="Cỡ chữ"><button type="button" id="smaller" aria-label="Chữ nhỏ lại" class="sm">A</button><button type="button" id="bigger" aria-label="Chữ lớn lên" class="lg">A</button></div>
+    <button type="button" class="btn quiet tog" id="mirror" aria-pressed="false">Lật gương</button>
+    <button type="button" class="btn quiet tog" id="light" aria-pressed="false">Nền giấy</button>
+    <button type="button" class="btn quiet" id="pclose">Đóng</button>
+    <p class="wl" id="wl" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastmsg"></span><button type="button" class="link" id="toastundo">Hoàn tác</button></div>
+<section id="print" aria-hidden="true"></section>
+<noscript><p class="nojs">Công cụ này cần JavaScript để tính giờ. Bạn bật JavaScript rồi tải lại trang nhé.</p></noscript>
+<script src="lib/motion.js"></script>
+<script src="lib/xlsx-lite.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
