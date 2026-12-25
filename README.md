@@ -2,6 +2,8 @@
 
 Công cụ bấm giờ kịch bản cho người làm TikTok, Reels, YouTube và thu lời thuyết minh: dán kịch bản tiếng Việt vào, biết đọc hết mấy giây trước khi quay. Chạy ngay trong trình duyệt, không cần cài đặt, không cần tài khoản.
 
+![Kịch bản mẫu 33 giây](docs/man-hinh.jpg)
+
 ## Làm được gì
 
 - Tính giờ theo giọng của bạn. Bạn đọc một đoạn ngắn có sẵn, bấm bắt đầu và bấm dừng một lần. Công cụ lưu số tiếng bạn đọc mỗi giây. Lưu được nhiều giọng.
